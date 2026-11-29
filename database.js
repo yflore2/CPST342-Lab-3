@@ -1,5 +1,5 @@
-const path = require('path');
-const sqlite3 = require('sqlite3').verbose(); // npm install sqlite3
+const path = require("path");
+const sqlite3 = require("sqlite3").verbose(); // npm install sqlite3
 
 /**
  * Data-access layer.
@@ -16,24 +16,24 @@ const sqlite3 = require('sqlite3').verbose(); // npm install sqlite3
 
 // Resolve the path relative to this file so the app works no matter which
 // directory `npm start` is run from.
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'grocerydb.db');
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, "grocerydb.db");
 
 // OPEN_CREATE lets a fresh clone (or a deleted .db file) start without errors.
 const db = new sqlite3.Database(
-  DB_PATH,
-  sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE,
-  (err) => {
-    if (err) {
-      console.error('Cannot open database:', err.message);
-      throw err;
-    }
-    console.log(`Connected to the SQLite database at ${DB_PATH}`);
-  }
+	DB_PATH,
+	sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE,
+	(err) => {
+		if (err) {
+			console.error("Cannot open database:", err.message);
+			throw err;
+		}
+		console.log(`Connected to the SQLite database at ${DB_PATH}`);
+	},
 );
 
 // Make sure the table exists. IF NOT EXISTS keeps any data already present.
 db.serialize(() => {
-  db.run(`CREATE TABLE IF NOT EXISTS grocery_item (
+	db.run(`CREATE TABLE IF NOT EXISTS grocery_item (
     itemID     INTEGER PRIMARY KEY AUTOINCREMENT,
     item_name  TEXT    NOT NULL,
     item_count INTEGER
@@ -44,22 +44,22 @@ db.serialize(() => {
 
 // Resolves with { lastID, changes } for INSERT / UPDATE / DELETE statements.
 const run = (sql, params = []) =>
-  new Promise((resolve, reject) => {
-    db.run(sql, params, function (err) {
-      if (err) return reject(err);
-      resolve({ lastID: this.lastID, changes: this.changes });
-    });
-  });
+	new Promise((resolve, reject) => {
+		db.run(sql, params, function (err) {
+			if (err) return reject(err);
+			resolve({ lastID: this.lastID, changes: this.changes });
+		});
+	});
 
 const all = (sql, params = []) =>
-  new Promise((resolve, reject) => {
-    db.all(sql, params, (err, rows) => (err ? reject(err) : resolve(rows)));
-  });
+	new Promise((resolve, reject) => {
+		db.all(sql, params, (err, rows) => (err ? reject(err) : resolve(rows)));
+	});
 
 const get = (sql, params = []) =>
-  new Promise((resolve, reject) => {
-    db.get(sql, params, (err, row) => (err ? reject(err) : resolve(row)));
-  });
+	new Promise((resolve, reject) => {
+		db.get(sql, params, (err, row) => (err ? reject(err) : resolve(row)));
+	});
 
 /* --------------------------- Queries --------------------------- */
 // Always use parameterized queries (the `?` placeholders) — never build SQL
@@ -67,25 +67,48 @@ const get = (sql, params = []) =>
 
 // Display all grocery list items
 const getAllItems = () =>
-  all('SELECT itemID, item_name, item_count FROM grocery_item ORDER BY itemID');
+	all("SELECT itemID, item_name, item_count FROM grocery_item ORDER BY itemID");
 
 // Get a single grocery list item by its ID (useful for an "edit" page)
 const getItemById = (itemID) =>
-  get('SELECT itemID, item_name, item_count FROM grocery_item WHERE itemID = ?', [itemID]);
+	get(
+		"SELECT itemID, item_name, item_count FROM grocery_item WHERE itemID = ?",
+		[itemID],
+	);
 
 // Create a grocery list item
 const createItem = (item_name, item_count) =>
-  run('INSERT INTO grocery_item (item_name, item_count) VALUES (?, ?)', [item_name, item_count]);
+	run("INSERT INTO grocery_item (item_name, item_count) VALUES (?, ?)", [
+		item_name,
+		item_count,
+	]);
 
 // Delete a grocery list item
 const deleteItem = (itemID) =>
-  run('DELETE FROM grocery_item WHERE itemID = ?', [itemID]);
+	run("DELETE FROM grocery_item WHERE itemID = ?", [itemID]);
 
 // TODO (Lab 3 - Step 3): add an `updateItem(itemID, item_name, item_count)`
 // function here and add it to module.exports below.
 
+// Update a grocery list item
+const updateItem = (itemID, item_name, item_count) =>
+	run("UPDATE FROM grocery_item WHERE itemID= ?", [
+		itemID,
+		item_name,
+		item_count,
+	]);
+
 // Close the connection cleanly when the server shuts down.
 const close = () =>
-  new Promise((resolve, reject) => db.close((err) => (err ? reject(err) : resolve())));
+	new Promise((resolve, reject) =>
+		db.close((err) => (err ? reject(err) : resolve())),
+	);
 
-module.exports = { getAllItems, getItemById, createItem, deleteItem, close };
+module.exports = {
+	getAllItems,
+	getItemById,
+	createItem,
+	deleteItem,
+	updateItem,
+	close,
+};
