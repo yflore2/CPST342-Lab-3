@@ -67,6 +67,19 @@ app.get("/", async (req, res, next) => {
 	}
 });
 
+app.get("/update_row", async (req, res, next) => {
+	var id = req.query.updaterecord;
+	const aRow = await dbOperations.getItemById(id);
+
+	console.log(aRow.itemID, aRow.item_name, aRow.item_count);
+
+	res.render("update", {
+		id: aRow.itemID,
+		itemName: aRow.item_name,
+		itemCount: aRow.item_count,
+	});
+});
+
 // Route to create a grocery list item
 app.post("/create_item", async (req, res, next) => {
 	try {
