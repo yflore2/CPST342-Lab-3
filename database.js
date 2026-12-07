@@ -92,12 +92,10 @@ const deleteItem = (itemID) =>
 
 // Update a grocery list item
 const updateItem = (itemID, item_name, item_count) =>
-	run("UPDATE FROM grocery_item WHERE itemID= ?", [
-		itemID,
-		item_name,
-		item_count,
-	]);
-
+	run(
+		"UPDATE grocery_item SET item_name = ?, item_count = ? WHERE itemID = ?",
+		[item_name, item_count, itemID],
+	);
 // Close the connection cleanly when the server shuts down.
 const close = () =>
 	new Promise((resolve, reject) =>

@@ -77,13 +77,14 @@
 								<td>{{this.item_count}}</td>
 								<td class="actions">
 									<!-- TODO (Lab 3 - Step 2): add your Update form/button here -->
-									<form action="/update_item" method="POST">
+									<form action="/update_row" method="GET">
 										<button
 											name="updaterecord"
 											type="submit"
-											class="btn btn-primary btn-sm"
+											class="btn btn-info btn-sm"
 											value="{{this.itemID}}"
 										>Update</button>
+									</form>
 
 									<form action="/delete_item" method="POST">
 										<button

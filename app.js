@@ -107,6 +107,26 @@ app.post("/delete_item", async (req, res, next) => {
 
 app.post("/update_item", async (req, res, next) => {
 	try {
+		const itemID = parseId(req.body.updaterecord);
+		if (!itemID) {
+			return await renderIndex(res, {
+				status: 400,
+				errors: ["Invalid item ID."],
+			});
+		}
+
+		const { errors, item } = validateItem(req.body);
+		if (errors.length) {
+			return res.status(400).render("update", {
+				errors,
+				id: itemID,
+				itemName: req.body.item_name,
+				itemCount: req.body.item_count,
+			});
+		}
+
+		await dbOperations.updateItem(itemID, item.item_name, item.item_count);
+		res.redirect("/");
 	} catch (err) {
 		next(err);
 	}
